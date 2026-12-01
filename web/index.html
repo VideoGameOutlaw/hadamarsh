@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hadamarsh field station</title>
+<meta name="description" content="A quantum computing laboratory: circuit bench, ZX rewriting and a surface-code sandbox.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="lib/web/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the instruments</a>
+<header>
+  <div class="mast">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M0 46h64v18H0z" fill="var(--water)"/><path d="M18 60Q18 34 14 22M32 60V12M46 60Q46 36 51 24" fill="none" stroke="var(--reed)" stroke-width="2.5"/><ellipse cx="14" cy="18" rx="4" ry="9" fill="#4a7a3e"/><ellipse cx="32" cy="12" rx="4" ry="10" fill="#b25c24"/><ellipse cx="51" cy="20" rx="4" ry="9" fill="#266e80"/></svg>
+    <div><h1>Hadamarsh</h1><p>Field station for small quantum systems</p></div>
+  </div>
+  <nav role="tablist" aria-label="Instruments">
+    <button role="tab" id="tab-bench" aria-controls="panel-bench" aria-selected="true">Circuit bench</button>
+    <button role="tab" id="tab-marsh" aria-controls="panel-marsh" aria-selected="false" tabindex="-1">ZX marsh</button>
+    <button role="tab" id="tab-flats" aria-controls="panel-flats" aria-selected="false" tabindex="-1">Code flats</button>
+    <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false" tabindex="-1">Notes</button>
+  </nav>
+</header>
+<main id="main">
+<section role="tabpanel" id="panel-bench" aria-labelledby="tab-bench">
+  <div class="sheet">
+    <div class="line">
+      <h2>Circuit</h2>
+      <label>Sample <select id="sample"></select></label>
+      <span class="group"><button type="button" id="fewer" aria-label="Remove the last qubit">&minus;</button><output id="qubit-count"></output><button type="button" id="more" aria-label="Add a qubit">+</button></span>
+      <button type="button" id="clear">Clear</button>
+    </div>
+    <div id="palette" class="tray" role="toolbar" aria-label="Gate tray"></div>
+    <div class="scroller"><div id="board" role="grid" aria-label="Circuit grid. Arrow keys move, Enter places or selects, Delete removes."></div></div>
+    <div id="inspector" class="inspector"></div>
+    <label class="scrub">Show the state after <input type="range" id="scrub" min="0" max="1" value="1"><output id="scrub-text"></output></label>
+  </div>
+  <div class="cols">
+    <div class="sheet wide">
+      <h2>Reed bed</h2>
+      <p class="quiet">Height is probability. Lean and head colour are the phase: green 0, blue &pi;/2, mauve &pi;, rust 3&pi;/2.</p>
+      <div id="reeds"></div>
+      <div class="line"><span id="bits"></span><button type="button" id="resample">Measure again</button></div>
+      <details><summary>Amplitudes as numbers</summary><div class="scroller"><table><thead><tr><th>state</th><th>real</th><th>imag</th><th>prob.</th></tr></thead><tbody id="amps"></tbody></table></div></details>
+    </div>
+    <div class="sheet">
+      <h2>Qubit dials</h2>
+      <p class="quiet">Needle: x across, z up. Bead size: y. A short needle means an entangled qubit.</p>
+      <div id="dials" class="dials"></div>
+    </div>
+    <div class="sheet">
+      <h2>Entanglement pond</h2>
+      <p class="quiet">Stones fill with entropy. Channels widen with mutual information.</p>
+      <div id="pond" class="pond"></div>
+    </div>
+    <div class="sheet wide">
+      <h2><label for="source">OpenQASM</label></h2>
+      <textarea id="source" spellcheck="false" rows="16" autocomplete="off"></textarea>
+      <pre id="source-error" role="alert" hidden></pre>
+    </div>
+  </div>
+</section>
+<section role="tabpanel" id="panel-marsh" aria-labelledby="tab-marsh" hidden>
+  <div class="sheet">
+    <div class="line"><h2>ZX diagram of the bench circuit</h2>
+      <span class="group"><button type="button" id="zx-back">Back</button><button type="button" id="zx-step">Step</button><button type="button" id="zx-run">Run to the end</button><button type="button" id="zx-reset">Start over</button></span>
+      <button type="button" id="zx-extract">Extract a circuit</button>
+    </div>
+    <p id="zx-unavailable" hidden>The bench circuit measures or resets qubits. ZX rewriting here needs gates only.</p>
+    <p id="zx-count"></p><p id="zx-next" class="quiet"></p>
+    <div class="scroller" id="zx-picture" tabindex="0" aria-label="ZX diagram, scrollable"></div>
+    <p id="zx-verdict" role="status"></p>
+    <p class="quiet key"><svg viewBox="0 0 34 18" aria-hidden="true"><circle cx="9" cy="9" r="7" class="spider"/></svg>Z spider <svg viewBox="0 0 34 18" aria-hidden="true"><circle cx="9" cy="9" r="7" class="spider wild"/></svg>non-Clifford phase <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" class="had"/></svg>Hadamard edge <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" class="wire"/></svg>plain wire</p>
+  </div>
+  <div class="sheet"><h2>Rewrites so far</h2><ol id="zx-log"></ol></div>
+</section>
+<section role="tabpanel" id="panel-flats" aria-labelledby="tab-flats" hidden>
+  <div class="flats">
+    <div class="sheet"><h2>Rotated surface code</h2>
+      <p class="quiet">Select a stake to plant X, then Z, then Y, then nothing. Keys X, Y, Z and I work too. Flags mark checks that fire; lines show what the decoder blames.</p>
+      <div id="map" role="grid" aria-label="Data qubits"></div>
+      <p class="quiet key"><svg viewBox="0 0 34 18" aria-hidden="true"><rect x="6" y="1" width="16" height="16" class="pl px"/></svg>X check <svg viewBox="0 0 34 18" aria-hidden="true"><rect x="6" y="1" width="16" height="16" class="pl pz"/></svg>Z check <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" class="mend mx"/></svg>X correction <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9h30" class="mend mz"/></svg>Z correction</p>
+    </div>
+    <div class="sheet">
+      <h2>Survey</h2>
+      <p id="verdict" class="verdict"></p><p id="verdict-x"></p><p id="verdict-z"></p>
+      <div class="form">
+        <label>Distance <select id="d"><option>3</option><option selected>5</option><option>7</option></select></label>
+        <label>Decoder <select id="decoder"><option value="mwpm">Exact matching</option><option value="uf">Union-find</option></select></label>
+        <label>Error rate <input type="range" id="rate" min="1" max="30" value="10"><output id="rate-text"></output></label>
+      </div>
+      <div class="line"><button type="button" id="storm">Scatter errors</button><button type="button" id="calm">Clear</button><button type="button" id="survey">Run 2000 trials</button></div>
+      <p id="survey-result" role="status"></p>
+    </div>
+  </div>
+</section>
+<section role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden>
+  <div class="sheet prose">
+    <h2>Using the station</h2>
+    <p>Choose a gate in the tray and select a spot on a wire, or drag it there. For gates on several qubits, choose the controls first and the target last. Placed gates can be dragged, edited or removed. The text and the picture always describe the same circuit; gates slide left into the first free column.</p>
+    <p>On the grid, arrow keys move between cells, Enter places the armed gate or selects the one there, Delete removes, Escape disarms, and the letters h, x, y, z, s, t, m and r place that gate directly.</p>
+    <h2>What runs here</h2>
+    <p>Everything is computed in this page by the same modules as the command line: the OpenQASM parser, the state-vector simulator, the ZX rewriter with circuit extraction and an equivalence check, and the matching and union-find decoders. The bench holds up to 10 qubits; the command line goes further.</p>
+    <p>The ZX view treats two circuits as equal when they differ only by a global phase. The surface-code sandbox measures its checks perfectly; noisy rounds and circuit noise are available on the command line.</p>
+    <p><a href="https://github.com/VideoGameOutlaw/hadamarsh">Source code and documentation</a></p>
+  </div>
+</section>
+</main>
+<p id="status" role="status" aria-live="polite"></p>
+<noscript><p class="sheet">This page needs JavaScript.</p></noscript>
+</body>
+</html>

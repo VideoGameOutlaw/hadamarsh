@@ -1,0 +1,27 @@
+{
+  "name": "hadamarsh",
+  "version": "1.0.0",
+  "description": "A quantum computing laboratory in strict TypeScript with no runtime dependencies: OpenQASM, nine simulators, a certified compiler, ZX-calculus and surface-code decoding.",
+  "license": "MIT",
+  "author": "VideoGameOutlaw",
+  "repository": { "type": "git", "url": "https://github.com/VideoGameOutlaw/hadamarsh.git" },
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "bin": { "hadamarsh": "dist/cli/main.js" },
+  "main": "dist/index.js",
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test --test-concurrency=3 \"test/*.test.ts\"",
+    "test:oracle": "python3 tools/oracle.py",
+    "test:planted": "node tools/planted.mjs",
+    "test:browser": "node --test test/browser/studio.mjs",
+    "bench": "node tools/bench.ts",
+    "start": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3"
+  }
+}
