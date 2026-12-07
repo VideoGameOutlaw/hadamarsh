@@ -28,12 +28,12 @@ node src/cli/main.ts run examples/bell.qasm --noise p1=0.01,p2=0.02,readout=0.01
 node src/cli/main.ts simulate examples/grover3.qasm --sim tensor --amplitude 101
 node src/cli/main.ts compile examples/qft4.qasm --device line-5 --basis cz
 node src/cli/main.ts compile examples/qft4.qasm --basis clifford+t --epsilon 1e-8 -o out.qasm
-node src/cli/main.ts check examples/grover3.qasm out.qasm
+node src/cli/main.ts check examples/qft4.qasm out.qasm
 node src/cli/main.ts decode --code surface --d 3,5,7 --p 0.08,0.1,0.12 --shots 5000 --plot threshold.svg
 node src/cli/main.ts draw examples/adder.qasm -o adder.svg
 ```
 
-`--help` lists every option. `check` exits with 0 for equal, 1 for different and 2 for undecided. Bad usage exits with 64 and bad input with 65.
+`--help` lists every option. `check` exits with 0 for equal, 1 for different and 2 for undecided. Run on its own, `check` has no tolerance option: its numerical comparison calls two circuits equal when their largest entry difference is below a fixed 1e-8, so a circuit compiled with a looser `--epsilon` (the default 1e-6, for instance) is certified by `compile` against its own error bound and still reported as different by `check`. Bad usage exits with 64 and bad input with 65.
 
 To build the page and the compiled command line:
 
